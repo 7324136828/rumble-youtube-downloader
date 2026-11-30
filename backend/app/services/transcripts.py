@@ -267,7 +267,9 @@ def subtitle_text(path: Path, *, rolling: bool = False) -> str:
 
 
 def _fetch_subtitles(video_id: str, video: dict, work: Path, cancel: threading.Event) -> tuple[str, str] | None:
-    if video.get("connector") == "upload":
+    # Uploads have no page to ask; stream recordings start whenever the user
+    # joined, so captions timed from the page's start would be offset.
+    if video.get("connector") in ("upload", "stream"):
         return None
     settings = db.get_download_settings()
     command = [*ytdlp_command(), "--skip-download", "--no-playlist", "--quiet", "--no-warnings",

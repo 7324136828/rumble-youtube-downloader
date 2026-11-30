@@ -13,6 +13,8 @@ from .base import Connector, ConnectorCancelled, ConnectorError, DownloadResult,
 from .cookies import CookieDiagnostics, read_cookie_file
 
 _ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+# yt-dlp names a stream awaiting a merge "<id>.f<format id>.<ext>".
+_UNMERGED_RE = re.compile(r"\.f[\w-]+\.\w+$")
 
 
 class _ProgressTracker:
@@ -90,6 +92,10 @@ class YtDlpConnector(Connector):
             "js_runtimes": {"deno": {}, "node": {}},
         }
 
+    def fallback_opts(self, exc: Exception, quality: str) -> list[dict]:
+        """yt-dlp option overrides to retry with, in order, after the first attempt failed with ``exc``."""
+        return []
+
     def download(self, url: str, dest_dir: Path, quality: str = "best",
                  on_progress: Callable[[float, str], None] | None = None,
                  cancel: threading.Event | None = None,
@@ -108,18 +114,41 @@ class YtDlpConnector(Connector):
             # The logger consumes warnings without printing them; keep them
             # enabled so skipped/undecryptable cookies still yield useful help.
             opts["no_warnings"] = False
-            with ExitStack() as stack:
-                # File mode must not touch the browser at all: yt-dlp otherwise
-                # tries browser extraction first, defeating the lock workaround.
-                if cookie_path:
-                    opts["cookiefile"] = stack.enter_context(read_cookie_file(Path(cookie_path)))
-                elif browser:
-                    opts["cookiesfrombrowser"] = (browser, profile, None, None)
-                ydl = stack.enter_context(_SingleVideoYoutubeDL(opts))
-                info = ydl.extract_info(url, download=True)
-                if not info:
-                    raise ConnectorError("The source did not return a downloadable video.")
-                path = self._final_path(ydl, info, dest_dir)
+            attempts, first_error = [{}], None
+            while True:
+                attempt = {**opts, **attempts.pop(0)}
+                retried = first_error is not None
+                try:
+                    with ExitStack() as stack:
+                        # File mode must not touch the browser at all: yt-dlp otherwise
+                        # tries browser extraction first, defeating the lock workaround.
+                        if cookie_path:
+                            attempt["cookiefile"] = stack.enter_context(read_cookie_file(Path(cookie_path)))
+                        elif browser:
+                            attempt["cookiesfrombrowser"] = (browser, profile, None, None)
+                        ydl = stack.enter_context(_SingleVideoYoutubeDL(attempt))
+                        info = ydl.extract_info(url, download=True)
+                        if not info:
+                            raise ConnectorError("The source did not return a downloadable video.")
+                        path = self._final_path(ydl, info, dest_dir)
+                    if retried:
+                        self._remove_leftovers(dest_dir, path)
+                    break
+                except (yt_dlp.utils.DownloadCancelled, ConnectorCancelled):
+                    raise
+                except Exception as exc:
+                    # A connector may know another way to fetch the same video. When
+                    # none of them works, the first failure is the one worth reporting.
+                    if first_error is None:
+                        if isinstance(exc, ConnectorError):
+                            raise
+                        first_error = exc
+                        attempts = list(self.fallback_opts(exc, quality))
+                    if cancel is not None and cancel.is_set():
+                        raise ConnectorCancelled("Download cancelled.") from exc
+                    if not attempts:
+                        raise first_error
+                    tracker.files_done = 0
         except yt_dlp.utils.DownloadCancelled as exc:
             raise ConnectorCancelled(str(exc)) from exc
         except ConnectorError:
@@ -156,6 +185,17 @@ class YtDlpConnector(Connector):
             None)
         return DownloadResult(path=path, info=self._video_info(info, url),
                               thumbnail=thumbnail)
+
+    @staticmethod
+    def _remove_leftovers(dest_dir: Path, keep: Path) -> None:
+        """Delete what a failed attempt left in the job folder: partial files and unmerged streams."""
+        for item in dest_dir.iterdir():
+            leftover = item.suffix in (".part", ".ytdl") or _UNMERGED_RE.search(item.name)
+            if leftover and item.is_file() and item.resolve() != keep:
+                try:
+                    item.unlink()
+                except OSError:
+                    pass
 
     def _final_path(self, ydl, info: dict, dest_dir: Path) -> Path:
         paths = [info.get("filepath")]

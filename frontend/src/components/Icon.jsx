@@ -25,6 +25,9 @@ const paths = {
   folder: 'M3 7V5a2 2 0 0 1 2-2h5l2 4h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
   menu: 'M4 6h16M4 12h16M4 18h16', bolt: 'm13 2-9 12h7l-1 8L21 9h-8l0-7Z',
   copy: 'M8 8h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8Zm-5 8V5a2 2 0 0 1 2-2h9',
+  live: 'M12 11v2M8.5 8.5a5 5 0 0 0 0 7m7-7a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8m12.8-12.8a9 9 0 0 1 0 12.8',
+  record: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z', stop: 'M7 7h10v10H7V7Z',
+  fullscreen: 'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
 };
 
 export default function Icon({ name, size = 20, className = '', ...props }) {

@@ -286,3 +286,60 @@ export function previewPageLinks(pageUrl) {
 export function removeWatchLaterLink(linkId) {
   return request(`/recommendations/watch-later/links/${encodeURIComponent(linkId)}`, { method: 'DELETE' });
 }
+
+// Live & streams. Stream sessions are created on the backend, which pulls the
+// source (page, HLS, DASH or direct media) and serves it as fragmented MP4.
+// Playback paths from the backend are origin-relative (`/api/streams/...`).
+const API_ORIGIN = BASE.replace(/\/api\/?$/, '');
+const STREAM_PATH = /^\/api\/streams\/[A-Za-z0-9_-]+\//;
+
+export function getExtensionInfo(signal) {
+  return request('/extension/info', { signal });
+}
+
+export function listStreams(signal) {
+  return request('/streams', { signal });
+}
+
+export function getStream(id, signal) {
+  return request(`/streams/${encodeURIComponent(id)}`, { signal });
+}
+
+export function createStream({ url, quality = 'best', record = false, kind = 'auto', title = null, pageUrl = null, thumbnailUrl = null, isLive = null } = {}) {
+  const body = { url, kind, quality, record, source: 'app' };
+  if (pageUrl) body.page_url = pageUrl;
+  if (title) body.title = title;
+  if (thumbnailUrl) body.thumbnail_url = thumbnailUrl;
+  if (typeof isLive === 'boolean') body.is_live = isLive;
+  return request('/streams', { method: 'POST', body: JSON.stringify(body) });
+}
+
+export function deleteStream(id) {
+  return request(`/streams/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export function startStreamRecording(id) {
+  return request(`/streams/${encodeURIComponent(id)}/record`, { method: 'POST' });
+}
+
+export function stopStreamRecording(id) {
+  return request(`/streams/${encodeURIComponent(id)}/record/stop`, { method: 'POST' });
+}
+
+/** URL for the session's fragmented MP4. `start` (seconds) is only honoured for VOD sessions. */
+export function streamPlaybackUrl(session, { start = 0 } = {}) {
+  if (!session?.id) return '';
+  const path = typeof session.playback?.mp4 === 'string' && STREAM_PATH.test(session.playback.mp4)
+    ? session.playback.mp4
+    : `/api/streams/${encodeURIComponent(session.id)}/live.mp4`;
+  const offset = Math.floor(Number(start) || 0);
+  const query = !session.is_live && offset > 0 ? `${path.includes('?') ? '&' : '?'}start=${offset}` : '';
+  return `${API_ORIGIN}${path}${query}`;
+}
+
+/** Absolute HLS proxy URL (for VLC and other external players), or null. */
+export function streamHlsUrl(session) {
+  const path = session?.playback?.hls;
+  if (typeof path !== 'string' || !STREAM_PATH.test(path)) return null;
+  return new URL(`${API_ORIGIN}${path}`, window.location.origin).href;
+}

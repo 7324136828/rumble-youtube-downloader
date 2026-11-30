@@ -70,7 +70,7 @@ file option for protected videos.
 ## Using the app
 
 The default screen is **My library**. The sidebar also provides **Search videos**, **Video topics**,
-**Swipe feed**, **Watch**, **Watch history**, **Watch later**, **Downloads**,
+**Swipe feed**, **Watch**, **Live & streams**, **Watch history**, **Watch later**, **Downloads**,
 **Recommendations**, and **Settings**. Legacy conversion,
 conversion history, and converted-video tools remain under **More tools**.
 
@@ -350,6 +350,89 @@ of the audio. The original audio and its MP3 playback copy are retained.
 When no playback format has been explicitly selected, the players prefer a
 completed browser-compatible MP4, then a completed MP3 with thumbnail, before
 trying the original file. **Play video** and **Play MP3** remain explicit overrides.
+
+## Live & streams
+
+**Live & streams** plays a video or live stream through ClipFeed right away,
+without waiting for a full download, and can record it into your library while
+you watch. Paste a YouTube, Rumble, or other video page, a live stream, or a
+direct `.m3u8` (HLS), `.mpd` (DASH), or video file link, choose a quality, and
+select **Watch now** or **Watch & record**. Streams sent from the browser
+extension appear here too.
+
+- Page links are resolved with yt-dlp using your download cookie settings.
+  ClipFeed then copies the source's audio and video, without re-encoding, into
+  a fragmented MP4 that the custom player starts playing immediately. Each viewer
+  uses its own FFmpeg process, which stops when the viewer leaves.
+- Live streams show a **LIVE** badge and **Go live**, which reconnects at the live
+  edge. Finished videos have a seek bar; seeking restarts the stream at the
+  chosen time.
+- **Record** saves the stream as a library item. It shows in **Downloads** with
+  the recorded size while it runs. **Stop recording**, stopping the session, or
+  the end of the live stream saves it, after the same checks as uploaded media.
+  **Open in library** then opens it in Watch.
+- **Copy HLS link** gives HLS sessions an address for VLC or another external
+  player. ClipFeed proxies the playlist and its segments. The link uses the web
+  app's address, which forwards `/api` to the backend, so keep the app running
+  or swap in the backend address.
+- The session list refreshes every 3 seconds. Sessions live in memory: they end
+  when the backend restarts, and every FFmpeg process stops when it shuts down.
+
+FFmpeg must be on PATH. By default, ClipFeed allows 8 open sessions
+(`STREAMS_MAX_SESSIONS`), 2 recordings at once (`STREAMS_MAX_RECORDINGS`), and 4
+viewers per session (`STREAMS_MAX_VIEWERS`). Sources on local or private network
+addresses are refused unless `STREAMS_ALLOW_PRIVATE_HOSTS=1` is set, and that
+check is repeated for every playlist, segment, and redirect. DRM-protected
+media is not supported: ClipFeed reports it and does not play, record, or
+circumvent it. Like the rest of the app, streams have no authentication; anyone
+who can reach the backend can use them. See the
+[Live & streams guide](docs/live-streams.md) for details, limits, security notes,
+and the API.
+
+## Chrome extension (ClipFeed Companion)
+
+The [`chrome-extension/`](chrome-extension/) folder contains **ClipFeed
+Companion**, a Chrome/Edge extension (version 116 or newer) based on the Smart
+Video Downloader in `other-project/`. It finds the videos, streams, and live
+streams a page plays and sends them to ClipFeed. Its original local download
+features still work.
+
+To install it:
+
+1. Start ClipFeed.
+2. Open `chrome://extensions`, turn on **Developer mode**, choose **Load
+   unpacked**, and select the `chrome-extension` folder.
+3. Open the extension popup. Its **ClipFeed** section shows a green dot when it
+   reaches the backend. If it does not, open **Settings** and select **Detect**,
+   which tries `127.0.0.1` and `localhost` on ports 8000 and 8010, or enter the
+   backend address yourself. Optionally enter the app address (for example
+   `http://127.0.0.1:5173`) so **Open in ClipFeed** links work. The backend
+   fills it in automatically with the address `run.py` or `server.exe` chose, or
+   with `FRONTEND_PUBLIC_URL` when that is set.
+
+Actions:
+
+- **Save page to ClipFeed** and **Send to ClipFeed** add a video to your library.
+  YouTube, Rumble, and other well-known sites are downloaded by ClipFeed from the
+  page URL. Videos from other sites are processed in the browser and uploaded to
+  the library instead of being saved to your Downloads folder.
+- **Stream in ClipFeed** and **Stream** start a stream session and open the
+  extension's player, so you can start watching while ClipFeed pulls the source.
+- **Watch live** and **Record live** (page actions), and **Watch live via
+  ClipFeed** and **Record live to ClipFeed** (detected live media), route a live
+  stream through ClipFeed and optionally record it into the library.
+- Right-click a page, link, or video for **Save to ClipFeed** or **Stream in
+  ClipFeed**.
+- The **ClipFeed streams** list in the popup shows active sessions with
+  **Watch**, **Record** / **Stop recording**, **Open in library**, and **Stop**.
+
+For media from sites ClipFeed does not resolve itself, the extension forwards the
+`Referer`, `Origin`, `User-Agent`, `Cookie`, and `Authorization` headers the
+browser used, and sends them only to your own ClipFeed address. ClipFeed sends
+cookies and authorization only to that media's own host. The backend has no
+login, so keep it on a trusted network. DRM-protected media is not supported.
+See the [extension guide](docs/chrome-extension.md) for all actions, routing
+rules, and privacy details.
 
 ## Custom players
 
@@ -731,7 +814,7 @@ job output directories, and database connections close after each operation.
 | DELETE | `/api/recommendations/watch-later/{catalog_id}` | Remove Watch later membership; return `{removed, revision}` |
 | POST | `/api/resolve` | Route `{urls}` to connectors; does not check download availability |
 | POST | `/api/media` | Start downloads with `{urls, quality}`; returns queued items |
-| POST | `/api/media/upload` | Upload multipart `file`, optional `thumbnail`, and optional `title`; returns a library item |
+| POST | `/api/media/upload` | Upload multipart `file`, optional `thumbnail`, optional `title`, and optional `source_url` (http/https, at most 2000 characters; stored as the item's source URL); returns a library item |
 | GET | `/api/media` / `/api/media/{id}` | Library list (`?status=`) or item detail |
 | DELETE | `/api/media/{id}` | Cancel pending work and remove the item/files |
 | GET | `/api/media/{id}/stream` | Seekable playback; 409 until ready |
@@ -744,6 +827,12 @@ job output directories, and database connections close after each operation.
 | POST | `/api/media/{id}/conversions/{format}` | Start an on-demand `mp4` or `mp3` conversion |
 | GET | `/api/media/{id}/conversions/{format}/download` | Download a completed derived file |
 | GET | `/api/media/{id}/conversions/{format}/stream` | Seekable playback of a completed MP4 or MP3 |
+| GET | `/api/extension/info` | Extension discovery: app name, versions, `frontend_url`, capabilities, and limits |
+| GET / POST | `/api/streams` | List stream sessions, or create one from `{url, page_url?, title?, kind?, headers?, is_live?, quality?, record?}` |
+| GET / DELETE | `/api/streams/{id}` | Session detail, or stop it (a running recording is saved) |
+| POST | `/api/streams/{id}/record` / `/api/streams/{id}/record/stop` | Start, or stop and save, a library recording |
+| GET | `/api/streams/{id}/live.mp4[?start=]` | Fragmented MP4 playback; `start` seeks finished videos |
+| GET | `/api/streams/{id}/index.m3u8` / `/api/streams/{id}/proxy/{token}` | Proxied HLS playlist and its resources for HLS sessions |
 | POST | `/api/convert` | Create legacy job from `{urls, options}` |
 | GET | `/api/jobs` / `/api/jobs/{id}` | Legacy job list/detail, including files |
 | GET | `/api/jobs/{id}/logs` | Execution log |
@@ -762,8 +851,11 @@ Media items expose `id`, `source_url`, `connector`, `status`, `progress`, `stage
 with its text and download URLs. Transcript text is returned by the transcript
 endpoint when ready.
 
+The [Live & streams API](docs/live-streams.md#api) documents the session fields,
+status values, and error codes.
+
 Routes include `#/library`, `#/library/add`, `#/search`, `#/keywords`, `#/recommendations`, `#/settings`, `#/feed`, `#/feed/<id>`, `#/watch`,
-`#/watch/<id>`, `#/watch-history`, `#/watch-later`, `#/downloads`, `#/convert`,
+`#/watch/<id>`, `#/live`, `#/live/<session-id>`, `#/watch-history`, `#/watch-later`, `#/downloads`, `#/convert`,
 `#/convert/<job-id>`, `#/history`, and `#/videos`.
 
 ## Configuration and storage
@@ -775,6 +867,17 @@ See `.env.example` for backend options: `BACKEND_HOST`, `BACKEND_PORT`,
 and `RECOMMENDATION_CONNECTOR_URL` (default
 `http://127.0.0.1:8301`). The runner also accepts `FRONTEND_PORT` as its starting
 frontend port.
+
+Live & streams and the browser extension use these optional variables:
+
+- `STREAMS_MAX_SESSIONS` (default `8`), `STREAMS_MAX_RECORDINGS` (default `2`),
+  and `STREAMS_MAX_VIEWERS` (default `4` per session).
+- `STREAMS_ALLOW_PRIVATE_HOSTS=1` allows stream sources on loopback and private
+  network addresses, such as a LAN camera. Off by default.
+- `FRONTEND_PUBLIC_URL` is the web app address reported to the extension for
+  **Open in ClipFeed** links. When it is not set, the address chosen by `run.py`
+  or `server.exe` is reported instead.
+- `MAX_UPLOAD_BYTES` also limits files the extension uploads.
 
 The app creates `%APPDATA%\ClipFeed\settings.json` on Windows at startup. Choose
 the data folder in **Settings**, or edit the file while the app is stopped:
@@ -848,6 +951,8 @@ npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend run test:player
 npm.cmd --prefix frontend run test:app
 npm.cmd --prefix frontend run test:webm
+npm.cmd --prefix frontend run test:live
+npm.cmd --prefix chrome-extension test
 ```
 
 The temporary settings-file override keeps startup tests out of your normal
@@ -864,6 +969,18 @@ VP9/Opus and AV1/Opus WebM fixtures through `CustomVideoPlayer`; both passed in
 Chrome 153. Its fixture-generation commands are recorded in
 [`frontend/tests/native-webm.fixtures.md`](frontend/tests/native-webm.fixtures.md).
 It also checks real MP3 playback and seeking with persistent thumbnail artwork.
+
+Stream tests (`backend/tests/test_streams*.py`) cover session creation and
+limits, header filtering, the private-network guard, HLS playlist rewriting and
+proxying, viewer and recorder process cleanup, and recording finalization with
+FFmpeg and ffprobe mocked. `test_streams_e2e.py` also plays, proxies, and records
+the local HLS and DASH fixtures with a real FFmpeg, and is skipped when FFmpeg is
+not on PATH. `test:live` checks the Live & streams screen with a mocked API.
+The extension's `npm test` runs its Node suite, including the ClipFeed client,
+routing, popup, player, and context-menu tests, with the browser APIs mocked.
+None of these contact YouTube, Rumble, or other real sites. Saving a real
+recording through ffprobe into a ready library item, and loading the extension
+in Chrome against a running ClipFeed, are not covered by automated tests.
 
 Launcher/build tests cover host and CLI precedence, LAN and loopback bindings,
 temporary storage defaults and explicit path overrides, occupied ports, rebuild
@@ -915,8 +1032,8 @@ backend/
     main.py              FastAPI routes
     config.py            Environment settings
     connectors/          Connector contract, registry, platform implementations
-    routers/             Recommendation settings, models, tools, and playlists
-    services/            Downloads, search, recommendations, SQLite, legacy jobs
+    routers/             Recommendations, stream sessions, and extension discovery
+    services/            Downloads, search, recommendations, streams, SQLite, legacy jobs
     utils/               Working-directory lifecycle
     schemas/             API request models
   tests/                 Offline API, connector, library, and media regressions
@@ -926,6 +1043,8 @@ frontend/
     components/          Library, players, feed, watch, recommendation settings
     hooks/               Playback-history tracking
     mediaUtils.js        Display helpers and browser-local preferences
+chrome-extension/        ClipFeed Companion browser extension (Manifest V3)
+docs/                    Guides: Live & streams, extension, recommendations, Connector
 setup.py / setup.bat / setup.sh
 run.py / run.bat / run.sh
 build.py / build.bat      Portable Windows Debug/Release builder

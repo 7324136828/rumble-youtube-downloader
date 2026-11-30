@@ -228,3 +228,8 @@ node_modules/
 frontend/dist/
 backend/jobs.db
 backend/jobs.db-journal
+
+# The Chrome extension's source modules live in chrome-extension/lib; the
+# Python "lib/" ignore above must not hide them.
+!chrome-extension/lib/
+other-project/

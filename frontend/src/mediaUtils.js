@@ -13,7 +13,7 @@ export function formatSize(bytes) {
   if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
 }
-const CONNECTOR_LABELS = { youtube: 'YouTube', rumble: 'Rumble', generic: 'Other', upload: 'Upload' };
+const CONNECTOR_LABELS = { youtube: 'YouTube', rumble: 'Rumble', generic: 'Other', upload: 'Upload', stream: 'Live recording' };
 export function connectorLabel(id) { return CONNECTOR_LABELS[id] || id || 'Other'; }
 export function connectorBadgeClass(id) { return `connector-badge badge-${Object.hasOwn(CONNECTOR_LABELS, id) ? id : 'generic'}`; }
 export function loadLikes() {

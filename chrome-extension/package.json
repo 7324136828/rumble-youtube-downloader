@@ -1,0 +1,11 @@
+{
+  "name": "clipfeed-companion",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ClipFeed Companion - Chrome Extension (Manifest V3) that sends detected videos, streams and live streams to ClipFeed, or downloads them locally",
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.js",
+    "demo": "node demo.js"
+  }
+}

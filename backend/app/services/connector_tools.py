@@ -67,7 +67,10 @@ def _enrich(items, base_url):
         item = dict(raw)
         source_url = item.get("source_url")
         with db._LOCK, db._connect() as conn:
+            # Stream recordings may be partial (joined late or stopped early): never
+            # present one as the local copy of the video at its page URL.
             media = conn.execute("SELECT * FROM videos WHERE source_url=? AND status='ready'"
+                                 " AND connector != 'stream'"
                                  " ORDER BY completed_at DESC, id DESC LIMIT 1", (source_url,)).fetchone()
         local = _local_video(dict(media), base_url) if media else None
         item["playable"] = bool(local and local["playable"])
@@ -216,8 +219,9 @@ def _download(request, base_url):
     with _DOWNLOAD_LOCK:
         for url in urls:
             with db._LOCK, db._connect() as conn:
+                # A (possibly partial or still running) stream recording is not a download.
                 row = conn.execute("SELECT * FROM videos WHERE source_url=? AND status IN ('ready','queued','downloading','processing')"
-                                   " ORDER BY CASE WHEN status='ready' THEN 0 ELSE 1 END, created_at DESC LIMIT 1", (url,)).fetchone()
+                                   " AND connector != 'stream' ORDER BY CASE WHEN status='ready' THEN 0 ELSE 1 END, created_at DESC LIMIT 1", (url,)).fetchone()
             reused = row is not None
             row = dict(row) if reused else library.start_download(url, request.quality)
             items.append({**_local_video(row, base_url), "reused": reused})

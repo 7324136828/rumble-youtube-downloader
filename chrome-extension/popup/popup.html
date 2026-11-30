@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClipFeed Companion</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="../icons/icon-48.png" alt="Logo" class="brand-icon">
+        <div class="brand-text">
+          <h1>ClipFeed Companion</h1>
+          <span id="tabDomain" class="domain-badge" title="Active Tab Domain">Current Page</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="rescanBtn" class="icon-btn" title="Rescan page for media" aria-label="Rescan">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+        </button>
+        <button id="clearBtn" class="icon-btn" title="Clear detected list" aria-label="Clear">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" title="Settings" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ClipFeed: send pages/media to the library, stream and route live streams. -->
+    <section id="clipfeedSection" class="clipfeed-section" aria-labelledby="clipfeedHeading">
+      <div class="clipfeed-header">
+        <span id="clipfeedDot" class="status-dot" aria-hidden="true"></span>
+        <div class="clipfeed-title">
+          <h2 id="clipfeedHeading">ClipFeed</h2>
+          <span id="clipfeedAddress" class="clipfeed-address" title="ClipFeed address">Checking connection...</span>
+        </div>
+        <button id="clipfeedSettingsBtn" class="btn secondary-btn small-btn" aria-expanded="false" aria-controls="clipfeedSettings">Settings</button>
+      </div>
+      <p id="clipfeedMessage" class="clipfeed-message hidden" role="status" aria-live="polite"></p>
+      <div id="clipfeedSettings" class="clipfeed-settings hidden">
+        <div class="setting-group">
+          <label for="clipfeedBackendUrl">ClipFeed address</label>
+          <div class="inline-field">
+            <input type="text" id="clipfeedBackendUrl" placeholder="http://127.0.0.1:8000" autocomplete="off" spellcheck="false">
+            <button id="clipfeedDetectBtn" class="btn secondary-btn small-btn" title="Look for ClipFeed on this computer">Detect</button>
+          </div>
+          <small class="helper-text">The ClipFeed backend (API) address.</small>
+        </div>
+        <div class="setting-group">
+          <label for="clipfeedFrontendUrl">ClipFeed app address (optional)</label>
+          <input type="text" id="clipfeedFrontendUrl" placeholder="http://127.0.0.1:5173" autocomplete="off" spellcheck="false">
+          <small class="helper-text">Used for "Open in ClipFeed". Detected automatically when ClipFeed reports it.</small>
+        </div>
+        <div class="setting-group">
+          <label for="clipfeedQuality">Default ClipFeed quality</label>
+          <select id="clipfeedQuality">
+            <option value="best">Best available</option>
+            <option value="1080p">1080p</option>
+            <option value="720p">720p</option>
+            <option value="480p">480p</option>
+          </select>
+        </div>
+        <div class="setting-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="clipfeedEnabled" checked>
+            <span>Show ClipFeed actions</span>
+          </label>
+        </div>
+        <button id="clipfeedSaveBtn" class="btn primary-btn full-width">Save ClipFeed settings</button>
+      </div>
+      <div id="clipfeedPageActions" class="clipfeed-actions">
+        <button id="clipfeedSavePageBtn" class="btn secondary-btn" title="Download this page's video into the ClipFeed library">Save page to ClipFeed</button>
+        <button id="clipfeedStreamPageBtn" class="btn secondary-btn" title="Start watching this page's video through ClipFeed now">Stream in ClipFeed</button>
+        <button id="clipfeedWatchLiveBtn" class="btn primary-btn hidden" title="Watch this live stream through ClipFeed">Watch live</button>
+        <button id="clipfeedRecordLiveBtn" class="btn secondary-btn hidden" title="Watch and record this live stream into the ClipFeed library">Record live</button>
+      </div>
+      <div id="clipfeedStreamsSection" class="clipfeed-streams hidden">
+        <div class="downloads-heading">
+          <h3 id="clipfeedStreamsHeading">ClipFeed streams</h3>
+          <span id="clipfeedStreamCount" class="count-badge"></span>
+        </div>
+        <div id="clipfeedStreamList" class="stream-list" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Downloads remain visible across pages and tabs. -->
+    <section id="downloadsSection" class="downloads-section hidden" aria-labelledby="downloadsHeading">
+      <div class="downloads-heading">
+        <h2 id="downloadsHeading">Downloads</h2>
+        <span id="downloadCountBadge" class="count-badge"></span>
+      </div>
+      <div id="downloadList" class="download-list" aria-live="polite"></div>
+    </section>
+
+    <!-- Toolbar: Search & Sort Filter -->
+    <section class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Filter videos..." autocomplete="off">
+      </div>
+      <div class="filter-controls">
+        <select id="sortSelect" title="Sort order">
+          <option value="SMART">SMART Ranking</option>
+          <option value="NEWEST">Newest First</option>
+          <option value="OLDEST">Oldest First</option>
+        </select>
+        <span id="itemCountBadge" class="count-badge">0</span>
+      </div>
+    </section>
+
+    <!-- Media Cards List -->
+    <main id="mediaList" class="media-list" aria-live="polite">
+      <!-- Media cards rendered dynamically -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon-wrap">
+        <svg viewBox="0 0 24 24" width="40" height="40" stroke="currentColor" stroke-width="1.5" fill="none">
+          <polygon points="23 7 16 12 23 17 23 7"/>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+        </svg>
+      </div>
+      <h2>No media streams detected yet</h2>
+      <p>Play a video on this webpage, scroll the feed, or click the button below to rescan the page.</p>
+      <button id="rescanEmptyBtn" class="btn primary-btn">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none">
+          <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+        </svg>
+        Rescan Webpage
+      </button>
+    </div>
+
+    <!-- Settings Drawer -->
+    <div id="settingsDrawer" class="drawer hidden">
+      <div class="drawer-header">
+        <h2>Downloader Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" aria-label="Close Settings">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="setting-group">
+          <label for="prefQuality">Default Preferred Quality</label>
+          <select id="prefQuality">
+            <option value="1080">1080p (Full HD)</option>
+            <option value="720">720p (HD)</option>
+            <option value="480">480p (SD)</option>
+            <option value="2160">4K (2160p)</option>
+            <option value="highest">Highest Available</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="prefMuxer">Preferred Video Container</label>
+          <select id="prefMuxer">
+            <option value="mp4">MP4 (Default, Highly Compatible)</option>
+            <option value="mkv">MKV (Matroska)</option>
+            <option value="webm">WebM</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label for="parallelDownloads">Parallel segment downloads</label>
+          <input type="number" id="parallelDownloads" min="1" step="1" value="4" aria-describedby="parallelDownloadsHelp">
+          <small id="parallelDownloadsHelp" class="helper-text">Any positive whole number. Default: 4. Higher values use more memory. Applies to new HLS downloads.</small>
+        </div>
+
+        <div class="setting-group">
+          <label for="namingTemplate">Smart Naming Template</label>
+          <input type="text" id="namingTemplate" placeholder="%title" value="%title">
+          <small class="helper-text">Variables: %title, %hostname</small>
+        </div>
+
+        <div class="setting-group">
+          <label for="downloadSubdir">Download Subdirectory (Optional)</label>
+          <input type="text" id="downloadSubdir" placeholder="Videos" value="">
+          <small class="helper-text">Relative to Chrome Downloads folder</small>
+        </div>
+
+        <div class="setting-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="keepDownloadedVideos" checked aria-describedby="keepDownloadedVideosHelp">
+            <span>Keep downloaded videos in the information panel</span>
+          </label>
+          <small id="keepDownloadedVideosHelp" class="helper-text">Keep up to 50 recent results, including completed videos after restarting the browser. Retrieve shows the saved file in its folder. Turning this off clears completed entries; saved files are kept.</small>
+        </div>
+
+        <div class="setting-group checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="saveAsPrompt">
+            <span>Always ask where to save each file</span>
+          </label>
+        </div>
+
+        <button id="saveSettingsBtn" class="btn primary-btn full-width">Save Settings</button>
+      </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

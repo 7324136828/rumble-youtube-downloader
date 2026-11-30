@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClipFeed Player</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <main class="player-page">
+    <header class="player-header">
+      <img src="../icons/icon-48.png" alt="" class="player-logo">
+      <div class="player-heading">
+        <div class="player-title-row">
+          <span id="liveBadge" class="live-badge hidden">LIVE</span>
+          <h1 id="streamTitle">Loading stream...</h1>
+        </div>
+        <p id="streamSource" class="player-source"></p>
+      </div>
+    </header>
+
+    <section class="video-frame">
+      <video id="video" class="video" controls autoplay playsinline preload="auto"></video>
+      <div id="overlay" class="overlay hidden" role="alert">
+        <p id="overlayMessage"></p>
+        <button id="retryBtn" class="btn primary-btn">Retry</button>
+      </div>
+    </section>
+
+    <section class="player-controls" aria-label="Stream controls">
+      <button id="goLiveBtn" class="btn primary-btn hidden" title="Reload the stream at the live edge">Go live</button>
+      <div id="seekGroup" class="seek-group hidden">
+        <label for="seekInput">Start at</label>
+        <input id="seekInput" type="text" placeholder="0:00" inputmode="numeric" autocomplete="off">
+        <button id="seekBtn" class="btn secondary-btn">Jump</button>
+        <span id="positionLabel" class="position-label"></span>
+      </div>
+      <span class="spacer"></span>
+      <button id="recordBtn" class="btn secondary-btn" title="Record this stream into the ClipFeed library">Record</button>
+      <a id="openRecordingLink" class="btn secondary-btn hidden" target="_blank" rel="noopener">Open recording</a>
+      <a id="openAppLink" class="btn secondary-btn hidden" target="_blank" rel="noopener">Open in ClipFeed app</a>
+      <button id="copyHlsBtn" class="btn secondary-btn hidden" title="Copy an HLS address for VLC or other players">Copy HLS link</button>
+      <button id="stopBtn" class="btn danger-btn" title="Stop this stream. A recording in progress is saved to the library.">Stop stream</button>
+    </section>
+
+    <section class="player-status">
+      <p id="statusLine" role="status" aria-live="polite">Connecting to ClipFeed...</p>
+      <p id="recordingLine" class="recording-line hidden"></p>
+    </section>
+  </main>
+  <script type="module" src="player.js"></script>
+</body>
+</html>

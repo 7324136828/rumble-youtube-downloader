@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:player": "node tests/player.test.mjs",
     "test:app": "node tests/app.test.mjs",
-    "test:webm": "node tests/native-webm.test.mjs"
+    "test:webm": "node tests/native-webm.test.mjs",
+    "test:live": "node tests/live-streams.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

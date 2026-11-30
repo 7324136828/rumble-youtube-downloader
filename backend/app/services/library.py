@@ -3,6 +3,7 @@ import logging
 import math
 import re
 import shutil
+import subprocess
 import tempfile
 import threading
 import time
@@ -87,6 +88,30 @@ def stop_retention_scheduler() -> None:
         thread.join(timeout=5)
 
 
+def _retention_days(settings: dict) -> int | None:
+    days = settings.get("retention_days", 7)
+    return days if settings.get("auto_delete_enabled", days > 0) and days > 0 else None
+
+
+def _probe_local_media(source: Path) -> tuple[dict, dict | None, str, float | None]:
+    """Validate a local media file; return (probe, video stream, media kind, duration)."""
+    info = media.probe_upload(source)
+    video_stream = next((s for s in info["streams"] if s.get("codec_type") == "video"
+                         and not s.get("disposition", {}).get("attached_pic")), None)
+    has_audio = any(s.get("codec_type") == "audio" for s in info["streams"])
+    if video_stream is None and not has_audio:
+        raise ValueError("The uploaded file does not contain a playable audio or video track.")
+    media_kind = "video" if video_stream is not None else "audio"
+    duration_value = info.get("format", {}).get("duration")
+    try:
+        duration = float(duration_value)
+        if not math.isfinite(duration) or duration < 0:
+            duration = None
+    except (TypeError, ValueError):
+        duration = None
+    return info, video_stream, media_kind, duration
+
+
 def start_download(url: str, quality: str = "best") -> dict:
     connector = registry.resolve(url)
     if connector is None:
@@ -96,9 +121,7 @@ def start_download(url: str, quality: str = "best") -> dict:
     video_id = str(uuid.uuid4())
     media_dir = temp_manager.library_root() / video_id
     media_dir.mkdir(parents=True, exist_ok=True)
-    days = settings.get("retention_days", 7)
-    retention_days = days if settings.get("auto_delete_enabled", days > 0) and days > 0 else None
-    row = db.create_video(video_id, url, connector.id, quality, media_dir, retention_days)
+    row = db.create_video(video_id, url, connector.id, quality, media_dir, _retention_days(settings))
 
     cancel = threading.Event()
     thread = threading.Thread(
@@ -145,8 +168,13 @@ def _upload_extension(info: dict, filename: str) -> str:
     return suffix if re.fullmatch(r"\.[a-z0-9]{1,8}", suffix) else ".media"
 
 
-def start_upload(upload, filename: str, title: str | None = None, thumbnail=None) -> dict:
-    """Persist and validate multipart streams, then prepare local playback in a worker."""
+def start_upload(upload, filename: str, title: str | None = None, thumbnail=None,
+                 source_url: str | None = None) -> dict:
+    """Persist and validate multipart streams, then prepare local playback in a worker.
+
+    ``source_url`` (already validated by the caller) records where browser-side
+    media came from; without it the row keeps the historical ``upload:<id>`` URL.
+    """
     settings = dict(db.get_download_settings())
     video_id = str(uuid.uuid4())
     media_dir = temp_manager.library_root() / video_id
@@ -154,13 +182,7 @@ def start_upload(upload, filename: str, title: str | None = None, thumbnail=None
     source = media_dir / "original.upload"
     try:
         _copy_upload(upload, source, config.MAX_UPLOAD_BYTES)
-        info = media.probe_upload(source)
-        video_stream = next((s for s in info["streams"] if s.get("codec_type") == "video"
-                             and not s.get("disposition", {}).get("attached_pic")), None)
-        has_audio = any(s.get("codec_type") == "audio" for s in info["streams"])
-        if video_stream is None and not has_audio:
-            raise ValueError("The uploaded file does not contain a playable audio or video track.")
-        media_kind = "video" if video_stream is not None else "audio"
+        info, video_stream, media_kind, duration = _probe_local_media(source)
         renamed = source.with_suffix(_upload_extension(info, filename))
         source.rename(renamed)
         source = renamed
@@ -171,15 +193,7 @@ def start_upload(upload, filename: str, title: str | None = None, thumbnail=None
             thumbnail_path = media_dir / f"custom-{uuid.uuid4().hex}.jpg"
             media.normalize_thumbnail(uploaded_image, thumbnail_path)
             uploaded_image.unlink()
-        days = settings.get("retention_days", 7)
-        retention_days = days if settings.get("auto_delete_enabled", days > 0) and days > 0 else None
-        duration_value = info.get("format", {}).get("duration")
-        try:
-            duration = float(duration_value)
-            if not math.isfinite(duration) or duration < 0:
-                duration = None
-        except (TypeError, ValueError):
-            duration = None
+        retention_days = _retention_days(settings)
         default_title = Path(filename.replace("\\", "/")).stem or "Uploaded media"
         cancel = threading.Event()
         thread = threading.Thread(target=_run_upload,
@@ -188,7 +202,8 @@ def start_upload(upload, filename: str, title: str | None = None, thumbnail=None
         with _LOCK:
             # Make the row and its cancellation handle visible together, so an
             # immediate Delete from another client cannot miss the new worker.
-            db.create_video(video_id, f"upload:{video_id}", "upload", "original", media_dir, retention_days)
+            db.create_video(video_id, source_url or f"upload:{video_id}", "upload", "original",
+                            media_dir, retention_days)
             db.update_video(video_id, title=(title or "").strip()[:500] or default_title[:500],
                             file_path=str(source), file_size=source.stat().st_size,
                             thumbnail_path=str(thumbnail_path) if thumbnail_path else None,
@@ -370,6 +385,75 @@ def _run_upload(video_id: str, source: Path, media_dir: Path, media_kind: str,
             shutil.rmtree(media_dir, ignore_errors=True)
         with _LOCK:
             _ACTIVE.pop(video_id, None)
+
+
+def create_recording(source_url: str, title: str | None = None) -> tuple[dict, Path]:
+    """Create a library row for a stream recording that a stream worker fills in.
+
+    The row is shown as downloading (stage "recording") until the recorder
+    finalizes it through :func:`finalize_local_media`.
+    """
+    settings = dict(db.get_download_settings())
+    video_id = str(uuid.uuid4())
+    media_dir = temp_manager.library_root() / video_id
+    media_dir.mkdir(parents=True)
+    try:
+        db.create_video(video_id, source_url, "stream", "original", media_dir,
+                        _retention_days(settings))
+        db.update_video(video_id, status="downloading", progress=0, stage="recording",
+                        title=(title or "").strip()[:500] or "Live recording")
+    except BaseException:
+        shutil.rmtree(media_dir, ignore_errors=True)
+        db.delete_video(video_id)
+        raise
+    return db.get_video(video_id), media_dir
+
+
+def register_worker(video_id: str, cancel: threading.Event, thread: threading.Thread) -> None:
+    """Let Delete cancel an external worker (a stream recorder) like a download."""
+    with _LOCK:
+        _ACTIVE[video_id] = {"cancel": cancel, "thread": thread}
+
+
+def unregister_worker(video_id: str) -> None:
+    with _LOCK:
+        _ACTIVE.pop(video_id, None)
+
+
+def finalize_local_media(video_id: str, source: Path, media_dir: Path,
+                         cancel: threading.Event, title: str | None = None) -> dict | None:
+    """Complete a locally produced media file with the upload post-processing.
+
+    Runs synchronously in the caller's worker thread: probe (duration, size,
+    media kind), browser-compatibility check, thumbnail, then "ready".
+    Returns the final row (None when the video was deleted meanwhile).
+    """
+    settings = dict(db.get_download_settings())
+    try:
+        _info, video_stream, media_kind, duration = _probe_local_media(source)
+    except Exception as exc:
+        if isinstance(exc, FileNotFoundError):
+            message = "FFmpeg and ffprobe must be installed to import media."
+        elif isinstance(exc, subprocess.TimeoutExpired):
+            message = "Media validation timed out."
+        else:
+            message = str(exc) or "The recorded media could not be read."
+        if not cancel.is_set():
+            db.update_video(video_id, status="failed", stage=None, error_message=message[:2000],
+                            completed_at=datetime.now(timezone.utc).isoformat())
+        unregister_worker(video_id)
+        if cancel.is_set():
+            shutil.rmtree(media_dir, ignore_errors=True)
+        return db.get_video(video_id)
+    changes = dict(file_path=str(source), file_size=source.stat().st_size,
+                   media_kind=media_kind, duration=duration,
+                   width=video_stream.get("width") if video_stream else None,
+                   height=video_stream.get("height") if video_stream else None)
+    if title and title.strip():
+        changes["title"] = title.strip()[:500]
+    db.update_video(video_id, **changes)
+    _run_upload(video_id, source, media_dir, media_kind, None, settings, cancel)
+    return db.get_video(video_id)
 
 
 def update_thumbnail(video_id: str, thumbnail) -> dict:
@@ -641,6 +725,20 @@ def wait_for(video_id: str, timeout: float) -> dict | None:
     return row
 
 
+def _missing_media_tool(exc: BaseException) -> bool:
+    """True when ``exc`` is the OS error for an FFmpeg/ffprobe that is not installed.
+
+    On Windows a missing executable surfaces as ``[WinError 2]`` without a
+    file name; a missing *media* file names its path and is not mapped.
+    """
+    if not isinstance(exc, FileNotFoundError):
+        return False
+    name = Path(str(exc.filename)).name.lower() if exc.filename else ""
+    if name and not name.startswith(("ffmpeg", "ffprobe")):
+        return False
+    return shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None
+
+
 def _run(video_id: str, url: str, quality: str, connector,
          media_dir: Path, cancel: threading.Event, settings: dict) -> None:
     acquired = False
@@ -722,8 +820,10 @@ def _run(video_id: str, url: str, quality: str, connector,
         pass
     except Exception as exc:
         if not cancel.is_set():
+            message = ("FFmpeg and ffprobe must be installed to process downloaded media."
+                       if _missing_media_tool(exc) else str(exc))
             db.update_video(video_id, status="failed", stage=None,
-                            error_message=str(exc)[:2000],
+                            error_message=message[:2000],
                             completed_at=datetime.now(timezone.utc).isoformat())
     finally:
         if acquired:

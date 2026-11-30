@@ -24,6 +24,31 @@ from backend import packaged
 from backend.network import discover_lan_ipv4
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def wait_until_released(folder: Path, timeout: float = 10) -> None:
+    """Wait until no process holds ``folder`` (as its cwd or via open files).
+
+    On Windows a venv's python.exe is a redirector that runs the real
+    interpreter as a child: terminating and waiting for the redirector does not
+    wait for that child, which Windows kills asynchronously, so the folder
+    can stay locked for a moment and a TemporaryDirectory cleanup races it.
+    Renaming a directory fails while it is anyone's cwd or has open files.
+    """
+    if os.name != "nt" or not folder.exists():
+        return
+    probe = folder.with_name(folder.name + ".released")
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            folder.rename(probe)
+        except PermissionError:
+            if time.monotonic() > deadline:
+                return
+            time.sleep(0.05)
+            continue
+        probe.rename(folder)
+        return
 ENTRYPOINT = """
 import sys
 from pathlib import Path
@@ -117,6 +142,7 @@ print(json.dumps({'root': str(config.JOBS_ROOT), 'database': str(config.JOBS_DB_
                     except subprocess.TimeoutExpired:
                         process.kill()
                         process.wait(timeout=5)
+                wait_until_released(root)
 
     def make_public(self, root: Path) -> None:
         (root / "public").mkdir()

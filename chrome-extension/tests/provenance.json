@@ -1,0 +1,644 @@
+{
+  "technique": "Exact Babel AST declaration ranges from saved verified formatting evidence",
+  "reference_declarations": [
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Pf",
+      "line": 12295,
+      "end_line": 12305,
+      "utf16_range": [
+        378381,
+        378687
+      ],
+      "snippet_sha256": "c672ba1574d909dc59a621f936460fe2855986c6678ad0eba08a451d29906320"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "$S",
+      "line": 12313,
+      "end_line": 12337,
+      "utf16_range": [
+        378873,
+        379638
+      ],
+      "snippet_sha256": "2f56147d0a27245b54e0c102b07a4d32f99a31b412d6e1a196e3e99a000a8c90"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "OS",
+      "line": 12338,
+      "end_line": 12394,
+      "utf16_range": [
+        379639,
+        381164
+      ],
+      "snippet_sha256": "a26e1bd2752a03ad4ff2833fdb932e4c6068b79c5a120825d5a53f8eb7e7ba45"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Ef",
+      "line": 12162,
+      "end_line": 12245,
+      "utf16_range": [
+        375029,
+        377165
+      ],
+      "snippet_sha256": "ef64fa6e4aa3f326499fc78bffc6808a8a90c388a6a1d2e0585fef2d86d25607"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "IS",
+      "line": 12246,
+      "end_line": 12294,
+      "utf16_range": [
+        377166,
+        378380
+      ],
+      "snippet_sha256": "477b3be9b9343d0b29638062c281b1ca7f21b876682d325850df7eefed287f96"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "NS",
+      "line": 12402,
+      "end_line": 12467,
+      "utf16_range": [
+        381327,
+        383281
+      ],
+      "snippet_sha256": "24371f8ee3c10f170dde2c52abf019c4b1121f7960c1aa409cabbaef5deb6d9f"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "If",
+      "line": 12468,
+      "end_line": 12501,
+      "utf16_range": [
+        383282,
+        384243
+      ],
+      "snippet_sha256": "7413077f04eb1a173285eca8cf991f97daec49bb1b483ceb21a0e907aafa66fc"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Vy",
+      "line": 23919,
+      "end_line": 23942,
+      "utf16_range": [
+        777200,
+        778019
+      ],
+      "snippet_sha256": "73abdc838748a5fb07e23e6da1d42795e3089e8702bb0b83707d7162996c0ee8"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Vx",
+      "line": 23943,
+      "end_line": 23961,
+      "utf16_range": [
+        778020,
+        778691
+      ],
+      "snippet_sha256": "21c1cf550fbbe5403351659d5199e26a32a56a5265a041bc894fe7be5e1d64a0"
+    },
+    {
+      "reference_file": "reference/discovery.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "rm",
+      "line": 23983,
+      "end_line": 24005,
+      "utf16_range": [
+        779439,
+        780079
+      ],
+      "snippet_sha256": "fb07a39ff29b01932593fe6ddf9aee4a4da223c63b0fd9185e91b66bca706b7e"
+    },
+    {
+      "reference_file": "reference/selection.js",
+      "source": "extension/content/panel.js",
+      "source_sha256": "def13136dd65c2d14d2e82472e341ebf77585b9c9af0cd86af66a88cf3bb37ac",
+      "bundled_name": "Sc",
+      "line": 12779,
+      "end_line": 12783,
+      "utf16_range": [
+        438674,
+        438822
+      ],
+      "snippet_sha256": "1e9af61827c2687d85f1d9bf1f54b16579d4aa25d880ac51f21166a54af051f0"
+    },
+    {
+      "reference_file": "reference/selection.js",
+      "source": "extension/content/panel.js",
+      "source_sha256": "def13136dd65c2d14d2e82472e341ebf77585b9c9af0cd86af66a88cf3bb37ac",
+      "bundled_name": "vg",
+      "line": 12772,
+      "end_line": 12778,
+      "utf16_range": [
+        438497,
+        438673
+      ],
+      "snippet_sha256": "d0d064c9b11e8050b9a3ec74c5f5835d916c47338bd5732dced41e3f0161b5d0"
+    },
+    {
+      "reference_file": "reference/selection.js",
+      "source": "extension/content/panel.js",
+      "source_sha256": "def13136dd65c2d14d2e82472e341ebf77585b9c9af0cd86af66a88cf3bb37ac",
+      "bundled_name": "$c",
+      "line": 12784,
+      "end_line": 12843,
+      "utf16_range": [
+        438823,
+        440962
+      ],
+      "snippet_sha256": "72f78d49c8db1127691efd1c1e11f9d080bf2a923dcef9e24b068bce91f63d46"
+    },
+    {
+      "reference_file": "reference/selection.js",
+      "source": "extension/content/panel.js",
+      "source_sha256": "def13136dd65c2d14d2e82472e341ebf77585b9c9af0cd86af66a88cf3bb37ac",
+      "bundled_name": "Kr",
+      "line": 12844,
+      "end_line": 12857,
+      "utf16_range": [
+        440963,
+        441335
+      ],
+      "snippet_sha256": "1660d9941cf8c79070d29c345874445ca4b5e129d624cf9a260ac6d4165c6a2b"
+    },
+    {
+      "reference_file": "reference/selection.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Kn",
+      "line": 7868,
+      "end_line": 7881,
+      "utf16_range": [
+        239574,
+        239946
+      ],
+      "snippet_sha256": "427e420b56b6e7fbdb9fdaf113322e12968251fbedf98b42fc1c107a9e886d01"
+    },
+    {
+      "reference_file": "reference/selection.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Cb",
+      "line": 22571,
+      "end_line": 22599,
+      "utf16_range": [
+        734450,
+        735471
+      ],
+      "snippet_sha256": "60dc6b2775d9bc97cabc77dfe1abed7e879bbe51bc0488d8b41e0aa143e9114b"
+    },
+    {
+      "reference_file": "reference/naming.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "xt",
+      "line": 10144,
+      "end_line": 10156,
+      "utf16_range": [
+        316592,
+        316910
+      ],
+      "snippet_sha256": "23768853d8137b8e7ada272bab515b8db910cc30e2de84cc1b83e0f7430d238b"
+    },
+    {
+      "reference_file": "reference/naming.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Ar",
+      "line": 10157,
+      "end_line": 10188,
+      "utf16_range": [
+        316911,
+        317757
+      ],
+      "snippet_sha256": "a4ce8b8b509e57b471a693fa3ca8e823a97eec11b8498ef36b098a2459a19407"
+    },
+    {
+      "reference_file": "reference/naming.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Of",
+      "line": 12503,
+      "end_line": 12554,
+      "utf16_range": [
+        384266,
+        385813
+      ],
+      "snippet_sha256": "1f490398fce31a51ee38d393869ed1a7bc8d8c5c9210415900a7a5ee8f549652"
+    },
+    {
+      "reference_file": "reference/naming.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "ip",
+      "line": 10017,
+      "end_line": 10068,
+      "utf16_range": [
+        312408,
+        313821
+      ],
+      "snippet_sha256": "08475ff16cf592be2e4ab6e19af875dd23961872f50d669e6d52dbcd951cd60c"
+    },
+    {
+      "reference_file": "reference/download-plan.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Vv",
+      "line": 10350,
+      "end_line": 10402,
+      "utf16_range": [
+        321989,
+        323349
+      ],
+      "snippet_sha256": "43b0f64f89847a13b4256ec49daa6a9b2f929a195dd47822e9ccaecbb7ccbaba"
+    },
+    {
+      "reference_file": "reference/download-plan.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Bv",
+      "line": 10403,
+      "end_line": 10515,
+      "utf16_range": [
+        323350,
+        326574
+      ],
+      "snippet_sha256": "720ff7e72f4dc3ce16ba4c75221edd074c303dbbf644004afdc9a393084ac46c"
+    },
+    {
+      "reference_file": "reference/download-plan.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Hv",
+      "line": 10516,
+      "end_line": 10625,
+      "utf16_range": [
+        326575,
+        329459
+      ],
+      "snippet_sha256": "04e89822baaa1b8975ae343fdecdd6c67f7150b9becb4fea4d37b48950ba47e7"
+    },
+    {
+      "reference_file": "reference/download-plan.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Gv",
+      "line": 10626,
+      "end_line": 10675,
+      "utf16_range": [
+        329460,
+        330607
+      ],
+      "snippet_sha256": "440667d73896a8ed72ab753fa7bd874d56f0ba5daa9d208645c17b6965be8487"
+    },
+    {
+      "reference_file": "reference/download-plan.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Zv",
+      "line": 10676,
+      "end_line": 10766,
+      "utf16_range": [
+        330608,
+        333022
+      ],
+      "snippet_sha256": "954a21d2b234f2715a95074d3f697b4bbbea64fcab9707771ed20c5e20ca6dd0"
+    },
+    {
+      "reference_file": "reference/download-plan.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "kt",
+      "line": 10770,
+      "end_line": 10781,
+      "utf16_range": [
+        333090,
+        333623
+      ],
+      "snippet_sha256": "58231c4daa987523f3af1f51622978da60deeafeb4fb04447a6fc4459b9c9a0d"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "pv",
+      "line": 7677,
+      "end_line": 7692,
+      "utf16_range": [
+        234785,
+        235239
+      ],
+      "snippet_sha256": "a7c3a38511462f4698ca55dba508eb691163db1152c8849d58d80ad988090c59"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Hn",
+      "line": 7693,
+      "end_line": 7704,
+      "utf16_range": [
+        235240,
+        235588
+      ],
+      "snippet_sha256": "b60edb3ae07f8cc3f225cdf7122313dbaf516396414a59cd13b1fe4cff557973"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "wr",
+      "line": 7649,
+      "end_line": 7652,
+      "utf16_range": [
+        234162,
+        234256
+      ],
+      "snippet_sha256": "bcdf2a4dd0e85f15363e738f88fea37a8dea8db703247678e20398d601b70118"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Xt",
+      "line": 7653,
+      "end_line": 7664,
+      "utf16_range": [
+        234257,
+        234494
+      ],
+      "snippet_sha256": "f6ab766422dde451b86e5d5a20ace6bf1ec24d2b51279d8fac02e34b6764ec3e"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "ao",
+      "line": 9455,
+      "end_line": 9483,
+      "utf16_range": [
+        296380,
+        297081
+      ],
+      "snippet_sha256": "eacf6d006e132da07a12cc8f81862d7e257d0916e36fdeba052d16afdbaaf4b1"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "St",
+      "line": 9484,
+      "end_line": 9491,
+      "utf16_range": [
+        297082,
+        297317
+      ],
+      "snippet_sha256": "0f609377b24c28e56335603a31f4e0f7d8f75d7f3a9347c16a6bf513e2cf0e33"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Wm",
+      "line": 9492,
+      "end_line": 9500,
+      "utf16_range": [
+        297318,
+        297468
+      ],
+      "snippet_sha256": "f0d8d57e08c7fccfb3938e9e79a1e90e8ab15940429617c1856f72ed14dcfeb9"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Km",
+      "line": 9501,
+      "end_line": 9510,
+      "utf16_range": [
+        297469,
+        297647
+      ],
+      "snippet_sha256": "5ae3b992d611e10e24239ad8968c6ad7f83721957003f2e163d78b516767b98f"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Zs",
+      "line": 9511,
+      "end_line": 9526,
+      "utf16_range": [
+        297648,
+        297920
+      ],
+      "snippet_sha256": "d62ef5f9ccc135475abf405622e6c92222202837d8826cef582bee436dcbd96e"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "ru",
+      "line": 10852,
+      "end_line": 10877,
+      "utf16_range": [
+        336212,
+        337117
+      ],
+      "snippet_sha256": "bcb4d45d9ec6fb16c10dc36df54ce5e91801f8a9e135cc7fd08a4b9bd79b6009"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "iu",
+      "line": 10878,
+      "end_line": 10920,
+      "utf16_range": [
+        337118,
+        338639
+      ],
+      "snippet_sha256": "4894a43379d930495f28fc2427295278b419f4e0aa7aefa54a9c4409059e39c8"
+    },
+    {
+      "reference_file": "reference/download.js",
+      "source": "extension/service/main.js",
+      "source_sha256": "f35eb67b74c6651ba2af49399202422fe3159ee79b6eae024436177a82c6810a",
+      "bundled_name": "Hy",
+      "line": 24049,
+      "end_line": 24280,
+      "utf16_range": [
+        781751,
+        789080
+      ],
+      "snippet_sha256": "038ab11c56d2a6e7a58a44f2c21e0ce178acc884aff59c4c88f823841d7f20e3"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "Ki",
+      "line": 2006,
+      "end_line": 2031,
+      "utf16_range": [
+        62789,
+        63635
+      ],
+      "snippet_sha256": "26cb3c8f8926f9be8cd336be0dabcfd81c87bce73003e7425460b4d5f63778b5"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "Q",
+      "line": 2196,
+      "end_line": 2206,
+      "utf16_range": [
+        68552,
+        68941
+      ],
+      "snippet_sha256": "7bfd2ae0ba034ebcea1e6cb0bc8d988112be6994f32ceb6ac7102bc30d4101ad"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "U",
+      "line": 2256,
+      "end_line": 2384,
+      "utf16_range": [
+        70096,
+        74012
+      ],
+      "snippet_sha256": "d06c6937bdde44c53f3090d2e8cc087a1d908e373d973d627efc49211538ff4b"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "Ce",
+      "line": 4949,
+      "end_line": 4985,
+      "utf16_range": [
+        158449,
+        159584
+      ],
+      "snippet_sha256": "beeab2ecd3f3211c9ba785a0d0b2de9fecfbed8f18a7f0e06c579b518754580e"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "Ur",
+      "line": 4986,
+      "end_line": 4997,
+      "utf16_range": [
+        159585,
+        159888
+      ],
+      "snippet_sha256": "85dd6008fdedcd159452b3a347e5de93fdb973904b42f8f8867753d251badf80"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "Mo",
+      "line": 8710,
+      "end_line": 8737,
+      "utf16_range": [
+        263375,
+        264972
+      ],
+      "snippet_sha256": "299307cc89672f166c9ba5ba323f6929297e6d9c373aec0927ec9622ee1c71a6"
+    },
+    {
+      "reference_file": "reference/worker.js",
+      "source": "extension/download_worker/main.js",
+      "source_sha256": "73ea3366009e64b7ded83911bfc8643ae7b32b3bcceb819dfc12c810263dd3d0",
+      "bundled_name": "No",
+      "line": 8738,
+      "end_line": 8762,
+      "utf16_range": [
+        264973,
+        265746
+      ],
+      "snippet_sha256": "9162a8f7de4a11852d4d369cac4e25b9f44dadbc8d68eabcf41bd55383a3423f"
+    },
+    {
+      "reference_file": "reference/site-metadata.js",
+      "source": "extension/injected/youtube.js",
+      "source_sha256": "5a194a027c468382d1d3c18378e3a742cb9d5ec39ca754e0fbabdc9c469428af",
+      "bundled_name": "QR",
+      "line": 44544,
+      "end_line": 44626,
+      "utf16_range": [
+        1418239,
+        1420550
+      ],
+      "snippet_sha256": "6a8d8b7e7da34d2cea2551fe49ab0aff8cc1f0bc378ee2a1e2d6048ac5775751"
+    },
+    {
+      "reference_file": "reference/site-metadata.js",
+      "source": "extension/injected/youtube.js",
+      "source_sha256": "5a194a027c468382d1d3c18378e3a742cb9d5ec39ca754e0fbabdc9c469428af",
+      "bundled_name": "lE",
+      "line": 44462,
+      "end_line": 44515,
+      "utf16_range": [
+        1415517,
+        1417470
+      ],
+      "snippet_sha256": "db838c55c20064f0751fb119b0024aabc313cf9482fd2c88f4575b20c3973817"
+    },
+    {
+      "reference_file": "reference/site-metadata.js",
+      "source": "extension/injected/vimeo.js",
+      "source_sha256": "174f6cf5289a1ee65a640d0aa8052d46805ee4bedd5a5b388596f192c286e3bc",
+      "bundled_name": "Q_",
+      "line": 12584,
+      "end_line": 12645,
+      "utf16_range": [
+        438055,
+        439755
+      ],
+      "snippet_sha256": "752938b447b5a0f7a63432134447e7f84f0d9f6953b43ae1c1efa88e6ba6c378"
+    }
+  ],
+  "readable_modules": {
+    "model.js": "Plain nullable values replace bundle Option objects; tagged-codec subset is an adapter",
+    "behaviours.js": "Hashed site-configuration lookups, using a caller-supplied configuration snapshot",
+    "discovery.js": "Readable response classification, direct candidate metadata and per-tab deduplication",
+    "selection.js": "Ordered SMART and exact variant selection rules, including observed comparator quirks",
+    "naming.js": "Site/page title extraction, filename fallback, smart-naming and sanitization",
+    "download-plan.js": "Condensed strategy/URL/muxer task construction from the selected candidate",
+    "download.js": "Coordinator with injected browser APIs, policy, queue and engine/header adapters",
+    "download-worker.js": "Direct HTTP OPFS streaming plus explicit hooks for packaged media engines"
+  },
+  "limitations": [
+    "Readable modules are analyst reconstruction, not recovered original author sources",
+    "Reference excerpts retain unresolved dependencies from their original bundles",
+    "No extension runtime or remote service was executed by this export"
+  ]
+}

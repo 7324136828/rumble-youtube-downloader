@@ -15,7 +15,10 @@ from fastapi.responses import (FileResponse, JSONResponse, PlainTextResponse,
 
 from . import config
 from .connectors import registry
+from .connectors.base import http_url_host
+from .routers.extension import router as extension_router
 from .routers.recommendations import router as recommendations_router
+from .routers.streams import router as streams_router
 from .routers.settings import router as settings_router
 from .routers.connector import router as connector_router
 from .routers.transcripts import router as transcripts_router
@@ -24,7 +27,7 @@ from .schemas.media import (DownloadRequest, MediaPlaybackPatch, ResolveRequest,
                             VideoRetentionPatch)
 from .schemas.search import SearchResponse, SearchSource
 from .schemas.watch_history import WatchEvent
-from .services import (db, library, manual_video_search, media, pipeline, search, transcripts,
+from .services import (db, library, manual_video_search, media, pipeline, search, streams, transcripts,
                        video_keywords, watch_later_titles, watch_later_expiration, connector_activity, connector_bridge)
 from .utils import temp_manager
 from .utils import user_settings
@@ -34,6 +37,8 @@ app.include_router(recommendations_router)
 app.include_router(settings_router)
 app.include_router(connector_router)
 app.include_router(transcripts_router)
+app.include_router(extension_router)
+app.include_router(streams_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,6 +70,7 @@ def startup() -> None:
 
 @app.on_event("shutdown")
 def shutdown() -> None:
+    streams.shutdown()
     transcripts.shutdown()
     connector_bridge.stop()
     library.stop_retention_scheduler()
@@ -385,9 +391,21 @@ def list_media(status: str | None = None):
     return [library.video_payload(row) for row in db.list_videos(status)]
 
 
+def _upload_source_url(value: str | None) -> str | None:
+    """Accept an optional http(s) origin URL for browser-processed uploads; ignore anything else."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not value or len(value) > 2000 or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127
+                                             for ch in value):
+        return None
+    return value if http_url_host(value) else None
+
+
 @app.post("/api/media/upload")
 def upload_media(file: UploadFile = File(...), thumbnail: UploadFile | None = File(None),
-                 title: str | None = Form(None, max_length=500)):
+                 title: str | None = Form(None, max_length=500),
+                 source_url: str | None = Form(None)):
     try:
         filename = file.filename or "Uploaded media"
         if Path(filename.replace("\\", "/")).suffix.lower() == ".osz":
@@ -395,7 +413,8 @@ def upload_media(file: UploadFile = File(...), thumbnail: UploadFile | None = Fi
                 file.file, filename, title, thumbnail.file if thumbnail else None)
             return [library.video_payload(row) for row in rows]
         row = library.start_upload(file.file, filename, title,
-                                   thumbnail.file if thumbnail else None)
+                                   thumbnail.file if thumbnail else None,
+                                   source_url=_upload_source_url(source_url))
         return library.video_payload(row)
     except library.UploadTooLarge as exc:
         raise HTTPException(status_code=413, detail=str(exc)) from exc

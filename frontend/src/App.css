@@ -922,6 +922,10 @@ a svg {
   background: #9083c41c;
   color: #b4a5e5;
 }
+.badge-stream {
+  background: #ff5a4a1c;
+  color: #ff9a8f;
+}
 .section-title {
   display: flex;
   justify-content: space-between;

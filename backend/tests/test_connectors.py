@@ -18,7 +18,7 @@ import yt_dlp  # noqa: E402
 
 from app import config  # noqa: E402
 from app.connectors import registry  # noqa: E402
-from app.connectors.base import ConnectorError
+from app.connectors.base import ConnectorCancelled, ConnectorError
 from app.connectors.ytdlp import _ProgressTracker, _SingleVideoYoutubeDL  # noqa: E402
 
 
@@ -143,6 +143,174 @@ class YdlOptsTest(unittest.TestCase):
             path = registry.get("youtube")._final_path(
                 ydl, {"requested_downloads": [{}]}, dest)
             self.assertEqual(path, merged.resolve())
+
+    FORBIDDEN = "ERROR: unable to download video data: HTTP Error 403: Forbidden"
+
+    def _job_folder(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        return Path(folder.name)
+
+    def _download_with_outcomes(self, connector_id, outcomes, quality="best", dest=None):
+        """Run a download whose successive yt-dlp attempts end as listed (exception or "ok")."""
+        dest = dest or self._job_folder()
+        video = dest / "video-id.mp4"
+        video.write_bytes(b"video")
+        ydl = MagicMock()
+        ydl.__enter__.return_value = ydl
+        ydl.extract_info.side_effect = [
+            {"id": "video-id", "title": "Example", "filepath": str(video)} if outcome == "ok" else outcome
+            for outcome in outcomes]
+        with patch("app.connectors.ytdlp._SingleVideoYoutubeDL", return_value=ydl) as constructor, \
+                patch.object(config, "YTDLP_COOKIE_FILE", None):
+            try:
+                result = registry.get(connector_id).download("https://youtu.be/video-id", dest, quality)
+            except ConnectorError as exc:
+                result = exc
+        return result, [call.args[0] for call in constructor.call_args_list]
+
+    def test_youtube_403_is_retried_after_a_wait_with_the_same_formats(self):
+        forbidden = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        result, attempts = self._download_with_outcomes("youtube", [forbidden, "ok"])
+        self.assertEqual(result.path.name, "video-id.mp4")
+        self.assertEqual(len(attempts), 2)
+        self.assertNotIn("sleep_interval", attempts[0])
+        self.assertGreaterEqual(attempts[1]["sleep_interval"], 2)
+        self.assertEqual(attempts[1]["format"], attempts[0]["format"])
+        self.assertNotIn("extractor_args", attempts[1])
+
+    def test_youtube_403_then_tries_another_player_client_and_hls(self):
+        forbidden = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        other = yt_dlp.utils.DownloadError("ERROR: Requested format is not available")
+        result, attempts = self._download_with_outcomes("youtube", [forbidden, other, other, "ok"], quality="720p")
+        self.assertEqual(result.path.name, "video-id.mp4")
+        self.assertEqual(len(attempts), 4)
+        clients = attempts[2]["extractor_args"]["youtube"]["player_client"]
+        self.assertIsInstance(clients, list)
+        self.assertTrue(clients and all(isinstance(client, str) for client in clients))
+        self.assertEqual(attempts[2]["format"], attempts[0]["format"])
+        self.assertNotIn("sleep_interval", attempts[2])
+        self.assertNotIn("extractor_args", attempts[3])
+        self.assertIn("protocol^=m3u8", attempts[3]["format"])
+        self.assertIn("height<=720", attempts[3]["format"])
+        # A refused HLS fragment must fail the attempt, not leave a hole in the video.
+        self.assertIs(attempts[3]["skip_unavailable_fragments"], False)
+
+    def test_youtube_persistent_403_stops_after_the_fallbacks_and_reports_the_first_error(self):
+        first = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        later = yt_dlp.utils.DownloadError("ERROR: fragment 1 not found: HTTP Error 403: Forbidden")
+        result, attempts = self._download_with_outcomes("youtube", [first, later, later, later, "ok"])
+        self.assertIsInstance(result, ConnectorError)
+        self.assertEqual(str(result), "unable to download video data: HTTP Error 403: Forbidden")
+        self.assertEqual(len(attempts), 4)
+
+    def test_fallback_attempt_failures_do_not_replace_the_first_error(self):
+        forbidden = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        refused = ConnectorError("Download produced no video file")
+        result, attempts = self._download_with_outcomes("youtube", [forbidden, refused, "ok"])
+        self.assertEqual(result.path.name, "video-id.mp4")
+        self.assertEqual(len(attempts), 3)
+        result, attempts = self._download_with_outcomes("youtube", [forbidden, refused, refused, refused])
+        self.assertIn("HTTP Error 403", str(result))
+        # On the first attempt a connector error is still final.
+        result, attempts = self._download_with_outcomes("youtube", [refused, "ok"])
+        self.assertEqual(str(result), "Download produced no video file")
+        self.assertEqual(len(attempts), 1)
+
+    def test_fallback_attempts_each_read_the_cookie_file_again(self):
+        dest = self._job_folder()
+        cookie_file = dest / "cookies.txt"
+        cookie_file.write_text("# Netscape HTTP Cookie File\n", encoding="utf-8")
+        video = dest / "video-id.mp4"
+        video.write_bytes(b"video")
+        ydl = MagicMock()
+        ydl.__enter__.return_value = ydl
+        ydl.extract_info.side_effect = [yt_dlp.utils.DownloadError(self.FORBIDDEN),
+                                        {"id": "video-id", "title": "Example", "filepath": str(video)}]
+        seen = []
+
+        def construct(options):
+            seen.append((options["cookiefile"], options["cookiefile"].closed, options["cookiefile"].read()))
+            return ydl
+
+        with patch("app.connectors.ytdlp._SingleVideoYoutubeDL", side_effect=construct), \
+                patch.object(config, "YTDLP_COOKIE_FILE", cookie_file):
+            registry.get("youtube").download("https://youtu.be/video-id", dest)
+        self.assertEqual(len(seen), 2)
+        self.assertIsNot(seen[0][0], seen[1][0])
+        self.assertEqual([closed for _, closed, _ in seen], [False, False])
+        self.assertEqual([text for _, _, text in seen], ["# Netscape HTTP Cookie File\n"] * 2)
+        self.assertTrue(all(cookie.closed for cookie, _, _ in seen))
+
+    def test_progress_does_not_jump_when_a_fallback_attempt_starts_over(self):
+        dest = self._job_folder()
+        video = dest / "video-id.mp4"
+        video.write_bytes(b"video")
+        hooks, reported = [], []
+        finished = {"status": "finished", "info_dict": {"requested_formats": [{}, {}]}}
+
+        def first(*_args, **_kwargs):
+            hooks[-1](finished)
+            raise yt_dlp.utils.DownloadError(self.FORBIDDEN)
+
+        def second(*_args, **_kwargs):
+            hooks[-1](finished)
+            return {"id": "video-id", "title": "Example", "filepath": str(video)}
+
+        ydl = MagicMock()
+        ydl.__enter__.return_value = ydl
+        ydl.extract_info.side_effect = lambda *args, **kwargs: (first if len(hooks) == 1 else second)(*args, **kwargs)
+
+        def construct(options):
+            hooks.append(options["progress_hooks"][0])
+            return ydl
+
+        with patch("app.connectors.ytdlp._SingleVideoYoutubeDL", side_effect=construct), \
+                patch.object(config, "YTDLP_COOKIE_FILE", None):
+            registry.get("youtube").download("https://youtu.be/video-id", dest,
+                                             on_progress=lambda percent, stage: reported.append(percent))
+        self.assertEqual(reported, [45, 45])
+
+    def test_files_left_by_a_failed_attempt_are_removed_after_a_fallback_succeeds(self):
+        forbidden = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        leftovers = ("video-id.f398.mp4", "video-id.f251-20.webm.part", "video-id.f609.mp4.ytdl")
+        for outcomes, removed in (([forbidden, "ok"], True), (["ok"], False)):
+            dest = self._job_folder()
+            for name in (*leftovers, "video-id.jpg"):
+                (dest / name).write_bytes(b"x")
+            result, _ = self._download_with_outcomes("youtube", outcomes, dest=dest)
+            self.assertEqual(result.path.name, "video-id.mp4")
+            self.assertEqual(result.thumbnail, dest / "video-id.jpg")
+            expected = {"video-id.mp4", "video-id.jpg"} | (set() if removed else set(leftovers))
+            self.assertEqual({item.name for item in dest.iterdir()}, expected)
+
+    def test_only_youtube_403_failures_are_retried(self):
+        forbidden = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        unavailable = yt_dlp.utils.DownloadError("ERROR: Video unavailable")
+        result, attempts = self._download_with_outcomes("youtube", [unavailable, "ok"])
+        self.assertIn("Video unavailable", str(result))
+        self.assertEqual(len(attempts), 1)
+        result, attempts = self._download_with_outcomes("generic", [forbidden, "ok"])
+        self.assertIn("HTTP Error 403", str(result))
+        self.assertEqual(len(attempts), 1)
+
+    def test_cancelling_stops_the_fallback_attempts(self):
+        forbidden = yt_dlp.utils.DownloadError(self.FORBIDDEN)
+        cancel = threading.Event()
+        dest = self._job_folder()
+        ydl = MagicMock()
+        ydl.__enter__.return_value = ydl
+
+        def fail_then_cancel(*_args, **_kwargs):
+            cancel.set()
+            raise forbidden
+
+        ydl.extract_info.side_effect = fail_then_cancel
+        with patch("app.connectors.ytdlp._SingleVideoYoutubeDL", return_value=ydl) as constructor, \
+                patch.object(config, "YTDLP_COOKIE_FILE", None):
+            with self.assertRaises(ConnectorCancelled):
+                registry.get("youtube").download("https://youtu.be/video-id", dest, cancel=cancel)
+        self.assertEqual(constructor.call_count, 1)
 
 
 class ProgressTrackerTest(unittest.TestCase):

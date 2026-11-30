@@ -198,6 +198,23 @@ class LibraryTest(unittest.TestCase):
         self.assertIn("did not contain a video track", result["error_message"])
         library.cancel_and_delete(row["id"])
 
+    def test_missing_ffprobe_is_reported_clearly(self):
+        # Windows reports a missing executable as "[WinError 2]" without a file name.
+        missing = FileNotFoundError(2, "The system cannot find the file specified")
+        with patch.object(library.media, "is_browser_compatible", side_effect=missing), \
+                patch.object(library.shutil, "which",
+                             side_effect=lambda name: None if name == "ffprobe" else f"/bin/{name}"):
+            row = library.start_download("https://fake.test/ok")
+            result = library.wait_for(row["id"], 15)
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(result["error_message"],
+                         "FFmpeg and ffprobe must be installed to process downloaded media.")
+        library.cancel_and_delete(row["id"])
+        # A missing media file is not mistaken for a missing tool.
+        self.assertFalse(library._missing_media_tool(FileNotFoundError(2, "No such file", "C:/media/x.mp4")))
+        with patch.object(library.shutil, "which", return_value="/bin/tool"):
+            self.assertFalse(library._missing_media_tool(missing))
+
     def test_conversion_can_be_disabled_and_original_remains_downloadable(self):
         self.settings["convert_for_browser"] = False
         with patch.object(library.media, "convert_to_mp4") as convert:

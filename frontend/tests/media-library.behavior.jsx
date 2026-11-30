@@ -200,6 +200,33 @@ await test('Custom thumbnail updates the card; failed replacement keeps existing
   assert(find('[aria-label="Play Video one"] img').getAttribute('src').includes('?v=2'), 'Existing art retained');
 });
 
+await test('Stream recordings show recorded size, their own label and filter, and no download retry', async () => {
+  media = [
+    ...media,
+    { ...makeVideo('rec-live'), title: 'Live show', connector: 'stream', status: 'downloading', stage: 'recording', progress: 0, file_size: 5 * 1024 * 1024 },
+    { ...makeVideo('rec-save'), title: 'Saving show', connector: 'stream', status: 'processing', stage: 'finalizing', progress: 0 },
+    { ...makeVideo('rec-fail'), title: 'Broken show', connector: 'stream', status: 'failed', error_message: 'The stream ended before anything was recorded.' },
+    { ...makeVideo('yt-fail'), title: 'Broken video', connector: 'youtube', status: 'failed', error_message: 'Download failed.' },
+    { ...makeVideo('rec-done'), title: 'Recorded show', connector: 'stream' },
+    { ...makeVideo('other'), title: 'Other site video', connector: 'generic' },
+  ];
+  await mount();
+  const row = (title) => { const found = [...host.querySelectorAll('.download-row')].find((node) => node.textContent.includes(title)); assert(found, `Missing download row ${title}`); return found; };
+  const live = row('Live show');
+  assert(live.textContent.includes('Recording · 5.0 MB') && !live.textContent.includes('Downloading'), 'Recording row shows recorded bytes instead of 0%');
+  const bar = live.querySelector('[role="progressbar"]');
+  assert(bar.classList.contains('progress-indeterminate') && bar.getAttribute('aria-label') === 'Recording progress' && !bar.hasAttribute('aria-valuenow'), 'Live recording progress is indeterminate');
+  assert(row('Saving show').textContent.includes('Saving recording'), 'Finalizing recording is labelled');
+  assert(![...row('Broken show').querySelectorAll('button')].some((node) => node.textContent.trim() === 'Retry'), 'Failed recording offers no download retry');
+  assert([...row('Broken video').querySelectorAll('button')].some((node) => node.textContent.trim() === 'Retry'), 'Failed download still offers retry');
+  const badge = find('[aria-label="Play Recorded show"] .connector-badge');
+  assert(badge.textContent === 'Live recording' && badge.classList.contains('badge-stream'), 'Recording badge is labelled and styled');
+  await click(button('Other platforms'));
+  assert(host.querySelector('[aria-label="Select Other site video"]') && !host.querySelector('[aria-label="Select Recorded show"]'), 'Recordings are not filed under other platforms');
+  await click(button('Recordings'));
+  assert(host.querySelector('[aria-label="Select Recorded show"]') && !host.querySelector('[aria-label="Select Other site video"]') && !host.querySelector('[aria-label="Select Video one"]'), 'Recordings filter shows only recordings');
+});
+
 const passed = report.filter((result) => result.passed).length;
 document.getElementById('results').textContent += `\n${passed}/${report.length} passed`;
 document.body.dataset.testStatus = passed === report.length ? 'passed' : 'failed';

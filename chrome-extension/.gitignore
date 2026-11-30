@@ -1,0 +1,6 @@
+# Signing key and build outputs must never be committed.
+key.pem
+*.pem
+dist/
+.test-tmp/
+node_modules/
